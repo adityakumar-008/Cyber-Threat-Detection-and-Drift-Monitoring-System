@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row r2">
+  <div class="panel">
+    <div class="panel-head"><h2>◈ Current Drift Status</h2></div>
+    <div class="panel-body">
+      <p class="drift-desc">Reference window: {{ ref_n }} flows &nbsp;·&nbsp; Current window: {{ cur_n }} flows</p>
+      <p class="drift-desc">Auto-check  {{ check_minutes }}  <button class="btn-sm" id="chkBtn" onclick="checkNow()">Check now</button> <button class="btn-sm" onclick="demo('simulate_drift')">Simulate drift (demo)</button> <button class="btn-sm" onclick="demo('reset_drift')">Reset</button> <span id="chkMsg" style="font-size:12px;color:var(--muted);"></span></p>
+      <div class="drift-alert" style="{{ '' if drift.drift_detected else 'background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);' }}">
+        <div class="l"><span class="ic">{{ '⚠️' if drift.drift_detected else '✅' }}</span>
+          <div><b>Status: {{ drift.status }}</b><small>{{ drift.n_drifting }} of {{ drift.n_features }} monitored features over threshold</small></div>
+        </div>
+      </div>
+      {% for feat, score in drift.feature_scores.items() %}
+      <div class="drift-item">
+        <div class="drift-row"><span class="name">{{ feat }}</span><span class="score mono">PSI {{ "%.4f"|format(score) }}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ (score*200)|round|int if score*200<100 else 100 }}%;background:{{ 'var(--red)' if score>=0.25 else ('var(--amber)' if score>=0.1 else 'var(--green)') }};"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Feature Distribution</h2><div class="legend"><span><i style="background:var(--blue);"></i>Reference</span><span><i style="background:var(--amber);"></i>Current</span></div></div>
+    <div class="panel-body"><canvas id="driftChart" height="180"></canvas></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Drift Check History</h2></div>
+  <table>
+    <thead><tr><th>Checked At</th><th>Status</th><th>Drifting Features</th></tr></thead>
+    <tbody>
+      {% for r in history %}
+      <tr>
+        <td class="mono">{{ r.checked_at }}</td>
+        <td><span class="badge {{ 'high' if r.status=='Significant' else ('med' if r.status=='Moderate' else 'ok') }}">{{ r.status }}</span></td>
+        <td class="mono">{{ r.n_drifting }} / {{ r.n_features }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" style="color:var(--muted);">No history yet — each dashboard load/retrain logs one drift check.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block extra_script %}
+<script>
+async function demo(a){
+  const m=document.getElementById('chkMsg'); m.textContent='Working...';
+  try{ const r=await fetch('/api/'+a,{method:'POST'});
+       if(!r.ok){ m.textContent='Failed: HTTP '+r.status+(r.status==404?' (purani app.py chal rahi hai, replace karke restart karo)':' (terminal ka error dekho)'); return; }
+       const j=await r.json(); m.textContent=j.status; setTimeout(()=>location.reload(),500);}
+  catch(e){ m.textContent='Failed: '+e; }
+}
+async function checkNow(){
+  const m=document.getElementById('chkMsg'); m.textContent='Checking...';
+  try{ const r=await fetch('/api/check_drift',{method:'POST'});
+       if(!r.ok){ m.textContent='Failed: HTTP '+r.status; return; }
+       const j=await r.json(); m.textContent='Done: '+j.status; setTimeout(()=>location.reload(),600);}
+  catch(e){ m.textContent='Failed: '+e; }
+}
+const gridColor = "#232A42", mutedColor = "#8992AC";
+Chart.defaults.color = mutedColor; Chart.defaults.font.size = 11;
+new Chart(document.getElementById('driftChart'), {
+  type:'line',
+  data:{
+    labels: {{ dist.bin_centers | tojson }},
+    datasets:[
+      {label:'Reference', data: {{ dist.reference | tojson }}, borderColor:'#3B82F6', backgroundColor:'rgba(59,130,246,0.15)', fill:true, tension:0.45, pointRadius:0, borderWidth:2},
+      {label:'Current', data: {{ dist.current | tojson }}, borderColor:'#F5A623', backgroundColor:'rgba(245,166,35,0.15)', fill:true, tension:0.45, pointRadius:0, borderWidth:2}
+    ]
+  },
+  options:{responsive:true, plugins:{legend:{display:false}}, scales:{x:{grid:{color:gridColor}}, y:{grid:{color:gridColor}}}}
+});
+</script>
+{% endblock %}

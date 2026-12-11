@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page_title }} — Cyber Threat Detection</title>
+<script src="/static/chart.umd.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">🛡️</div>
+      <div class="t">Cyber Threat<br>Detection</div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="{{ 'active' if active=='dashboard' else '' }}"><span class="ic">▦</span> Dashboard</a>
+      <a href="/live" class="{{ 'active' if active=='live' else '' }}"><span class="ic">〜</span> Live Traffic</a>
+      <a href="/threats" class="{{ 'active' if active=='threats' else '' }}"><span class="ic">☰</span> Threat Logs</a>
+      <a href="/drift" class="{{ 'active' if active=='drift' else '' }}"><span class="ic">◈</span> Drift Monitoring</a>
+      <a href="/reports" class="{{ 'active' if active=='reports' else '' }}"><span class="ic">▤</span> Reports</a>
+      <a href="/settings" class="{{ 'active' if active=='settings' else '' }}"><span class="ic">⚙</span> Settings</a>
+    </nav>
+    <div class="side-foot">Secure Networks.<br>Safer Tomorrow.</div>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_subtitle }}</p>
+      </div>
+      <div class="header-right">
+        <div class="pill-status"><span class="dot"></span> System Online</div>
+        <div class="date mono" id="dateNow">—</div>
+        <div class="admin"><div class="avatar">👤</div> {{ session.get('user','Admin') }}
+        </div>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+  </main>
+</div>
+<script>
+  const el = document.getElementById('dateNow');
+  if (el) el.textContent = new Date().toLocaleString('en-US', {month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit'});
+</script>
+{% block extra_script %}{% endblock %}
+</body>
+</html>

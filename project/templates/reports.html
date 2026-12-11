@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row r2">
+  <div class="panel">
+    <div class="panel-head"><h2>▤ Threat Alerts Report</h2></div>
+    <div class="panel-body">
+      <p class="drift-desc">Export every threat alert logged to <span class="mono">logs.db</span> as a CSV file — useful for attaching to the project report or sharing with a supervisor.</p>
+      <p class="drift-desc">Total logged alerts: <b class="mono">{{ counts.threat_alerts }}</b></p>
+      <a class="btn-sm" href="/reports/threats.csv" style="display:inline-block;text-decoration:none;">Download threats.csv</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>◈ Drift Check Report</h2></div>
+    <div class="panel-body">
+      <p class="drift-desc">Export the full history of drift checks (PSI scores per feature, status over time).</p>
+      <p class="drift-desc">Total logged drift checks: <b class="mono">{{ counts.drift_checks }}</b></p>
+      <a class="btn-sm" href="/reports/drift.csv" style="display:inline-block;text-decoration:none;">Download drift.csv</a>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Model Performance Summary</h2></div>
+  <table>
+    <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+    <tbody>
+      {% for r in model_rows %}
+      <tr>
+        <td>{{ r.model }}{{ ' (selected)' if r.model == best_model else '' }}</td>
+        <td class="mono">{{ "%.3f"|format(r.accuracy) }}</td>
+        <td class="mono">{{ "%.3f"|format(r.precision) }}</td>
+        <td class="mono">{{ "%.3f"|format(r.recall) }}</td>
+        <td class="mono">{{ "%.3f"|format(r.f1) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>☰ Threat Logs</h2>
+    <form method="get" style="display:flex;gap:8px;align-items:center;">
+      <select name="severity" onchange="this.form.submit()" style="background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;">
+        <option value="" {{ 'selected' if not severity else '' }}>All severities</option>
+        <option value="High" {{ 'selected' if severity=='High' else '' }}>High</option>
+        <option value="Medium" {{ 'selected' if severity=='Medium' else '' }}>Medium</option>
+      </select>
+    </form>
+  </div>
+  <table>
+    <thead><tr><th>Logged</th><th>Event Time</th><th>Type</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Severity</th><th>Confidence</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono">{{ r.logged_at }}</td>
+        <td class="mono">{{ r.event_time }}</td>
+        <td>{{ r.attack_type }}</td>
+        <td class="mono">{{ r.src_ip }}</td>
+        <td class="mono">{{ r.dst_ip }}</td>
+        <td>{{ r.protocol }}</td>
+        <td><span class="badge {{ 'high' if r.severity=='Malicious' else 'med' }}">{{ 'High' if r.severity=='Malicious' else 'Medium' }}</span></td>
+        <td class="mono">{{ "%.2f"|format(r.confidence) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="color:var(--muted);">No threat logs yet — they are written here every time the dashboard scores a traffic batch.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p style="color:var(--muted);font-size:12px;margin-top:12px;">Showing the {{ rows|length }} most recent logged alerts (stored in <span class="mono">logs.db</span>).</p>
+{% endblock %}

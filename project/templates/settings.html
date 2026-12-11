@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head"><h2>⚙ System Configuration</h2></div>
+  <table>
+    <tbody>
+      <tr><td style="color:var(--muted);width:240px;">Data source</td><td class="mono">{{ cfg.data_source }}</td></tr>
+      <tr><td style="color:var(--muted);">Reference (training) flows</td><td class="mono">{{ cfg.ref_n }}</td></tr>
+      <tr><td style="color:var(--muted);">Current (live) flows</td><td class="mono">{{ cfg.cur_n }}</td></tr>
+      <tr><td style="color:var(--muted);">Active model</td><td class="mono">{{ cfg.best_model }}</td></tr>
+      <tr><td style="color:var(--muted);">Drift metric</td><td class="mono">Population Stability Index (PSI)</td></tr>
+      <tr><td style="color:var(--muted);">Drift thresholds</td><td class="mono">Moderate ≥ 0.10 &nbsp;·&nbsp; Significant ≥ 0.25</td></tr>
+      <tr><td style="color:var(--muted);">Logged-in user</td><td class="mono">{{ session.get('user','admin') }}</td></tr>
+      <tr><td style="color:var(--muted);">Database</td><td class="mono">logs.db (SQLite)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="margin-top:14px;">
+  <div class="panel-head"><h2>Retrain Model</h2></div>
+  <div class="panel-body">
+    <p class="drift-desc">Retrains all candidate models on the current reference dataset and reloads the best one into the running dashboard. Use this after drift has been detected and new reference data has been collected.</p>
+    <button class="btn-sm" onclick="retrain()" id="retrainBtn">Retrain now</button>
+    <span id="retrainMsg" style="margin-left:10px;font-size:12px;color:var(--muted);"></span>
+  </div>
+</div>
+{% endblock %}
+{% block extra_script %}
+<script>
+async function retrain() {
+  const btn = document.getElementById('retrainBtn');
+  const msg = document.getElementById('retrainMsg');
+  btn.disabled = true; msg.textContent = 'Retraining… this can take a few seconds.';
+  try {
+    const res = await fetch('/api/retrain', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      msg.textContent = `Done — selected ${data.best_model} (F1=${data.best_f1}). Reloading…`;
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      msg.textContent = 'Retrain failed: ' + (data.error || 'unknown error');
+      btn.disabled = false;
+    }
+  } catch (e) {
+    msg.textContent = 'Retrain failed: ' + e;
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

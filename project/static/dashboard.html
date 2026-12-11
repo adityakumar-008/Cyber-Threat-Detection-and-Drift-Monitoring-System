@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber Threat Detection & Drift Monitoring — Dashboard</title>
+<script src="/static/chart.umd.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+ 
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">🛡️</div>
+      <div class="t">Cyber Threat<br>Detection</div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="active"><span class="ic">▦</span> Dashboard</a>
+      <a href="/live"><span class="ic">〜</span> Live Traffic</a>
+      <a href="/threats"><span class="ic">☰</span> Threat Logs</a>
+      <a href="/drift"><span class="ic">◈</span> Drift Monitoring</a>
+      <a href="/reports"><span class="ic">▤</span> Reports</a>
+      <a href="/settings"><span class="ic">⚙</span> Settings</a>
+    </nav>
+    <div class="side-foot">Secure Networks.<br>Safer Tomorrow.</div>
+  </aside>
+ 
+  <main class="main">
+ 
+    <div class="header">
+      <div>
+        <h1>Cyber Threat Detection &amp; Drift Monitoring</h1>
+        <p>AI-Powered Network Security</p>
+      </div>
+      <div class="header-right">
+        <div class="pill-status"><span class="dot"></span> System Online</div>
+        <div class="date mono" id="dateNow">—</div>
+        <div class="admin"><div class="avatar">👤</div> Admin ▾</div>
+      </div>
+    </div>
+ 
+    <div class="stats">
+      <div class="stat c1">
+        <div class="ic">🛡️</div>
+        <div>
+          <div class="label">Total Traffic (analyzed batch)</div>
+          <div class="value" id="statTotal">—</div>
+          <div class="sub">Model confidence <span id="statConf">—</span></div>
+        </div>
+      </div>
+      <div class="stat c2">
+        <div class="ic">✅</div>
+        <div>
+          <div class="label">Normal Traffic</div>
+          <div class="value" id="statNormal">—</div>
+          <div class="sub" id="statNormalPct">—</div>
+        </div>
+      </div>
+      <div class="stat c3">
+        <div class="ic">⚠️</div>
+        <div>
+          <div class="label">Threats Detected</div>
+          <div class="value" id="statThreats">—</div>
+          <div class="sub" id="statThreatsPct">—</div>
+        </div>
+      </div>
+      <div class="stat c4" style="cursor:pointer" onclick="location.href='/drift'">
+        <div class="ic">◈</div>
+        <div>
+          <div class="label">Drift Alerts</div>
+          <div class="value" id="statDrift">—</div>
+          <div class="sub" id="statDriftStatus">—</div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="row r1">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Traffic Analysis (Last 24 Hours)</h2>
+          <div class="legend"><span><i style="background:var(--green);"></i>Normal</span><span><i style="background:var(--red);"></i>Malicious</span></div>
+        </div>
+        <div class="panel-body"><canvas id="trafficChart" height="150"></canvas></div>
+      </div>
+ 
+      <div class="panel">
+        <div class="panel-head"><h2>Attack Types (Last 24h)</h2></div>
+        <div class="panel-body">
+          <div class="donut-wrap">
+            <div class="donut-canvas-box">
+              <canvas id="attackDonut"></canvas>
+              <div class="donut-center"><b id="donutTotal">—</b><span>Threats</span></div>
+            </div>
+            <ul class="legend-list" id="attackLegend"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="row r2">
+      <div class="panel">
+        <div class="panel-head"><h2>🛡️ Recent Threats</h2><a class="link" href="/threats">View All</a></div>
+        <table>
+          <thead><tr><th>Time</th><th>Type</th><th>Source IP</th><th>Destination IP</th><th>Severity</th></tr></thead>
+          <tbody id="threatsBody"></tbody>
+        </table>
+      </div>
+ 
+      <div class="panel">
+        <div class="panel-head"><h2>📈 Data Drift Monitoring</h2><a class="link" href="/drift">View Details</a></div>
+        <div class="panel-body">
+          <p class="drift-desc">Current data shows a significant change in pattern compared to reference data.</p>
+          <div class="drift-alert" id="driftBanner" style="cursor:pointer" onclick="location.href='/drift'">
+            <div class="l"><span class="ic">⚠️</span><div><b id="driftTitle">Checking drift…</b><small id="driftTime">—</small></div></div>
+            <a class="btn-sm" href="/drift" style="text-decoration:none;display:inline-block;">View Details</a>
+          </div>
+          <div class="fdist-title">Feature Distribution (Byte Count per Flow) — PSI computed via Population Stability Index</div>
+          <canvas id="driftChart" height="150"></canvas>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="panel">
+      <div class="panel-head">
+        <h2>〜 Live Network Traffic</h2>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="legend"><span><i style="background:var(--green);"></i>Real-time</span></div>
+          <a class="link" href="/live">View All</a>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Time</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody id="liveBody"></tbody>
+      </table>
+    </div>
+ 
+    <footer class="note">Mockup preview — AI-Powered Real-Time Cyber Threat Detection &amp; Drift Monitoring System</footer>
+  </main>
+</div>
+ 
+<script>
+const gridColor = "#232A42";
+const mutedColor = "#8992AC";
+const palette = { red:'#EF4444', amber:'#F5A623', blue:'#3B82F6', purple:'#8B5CF6', green:'#22C55E' };
+const typeColor = { DoS:'red', PortScan:'amber', BruteForce:'blue', Other:'purple' };
+Chart.defaults.color = mutedColor;
+Chart.defaults.font.size = 11;
+ 
+document.getElementById('dateNow').textContent = new Date().toLocaleString('en-US', {
+  month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit'
+});
+ 
+let trafficChart, attackDonut, driftChart;
+ 
+async function loadDashboard(){
+  const [overview, series, attacks, threats, live, drift] = await Promise.all([
+    fetch('/api/overview').then(r=>r.json()),
+    fetch('/api/traffic_timeseries').then(r=>r.json()),
+    fetch('/api/attack_types').then(r=>r.json()),
+    fetch('/api/threats').then(r=>r.json()),
+    fetch('/api/live_traffic').then(r=>r.json()),
+    fetch('/api/drift').then(r=>r.json()),
+  ]);
+ 
+  // --- stat cards ---
+  document.getElementById('statTotal').textContent = overview.total_traffic.toLocaleString();
+  document.getElementById('statConf').textContent = overview.model_confidence_avg + '%';
+  document.getElementById('statNormal').textContent = overview.normal_traffic.toLocaleString();
+  document.getElementById('statNormalPct').textContent = overview.normal_pct + '%';
+  document.getElementById('statThreats').textContent = overview.threats_detected.toLocaleString();
+  document.getElementById('statThreatsPct').textContent = overview.threats_pct + '%';
+  document.getElementById('statDrift').textContent = overview.drift_alerts;
+  document.getElementById('statDriftStatus').textContent = overview.drift_status + ' drift';
+ 
+  // --- traffic line chart ---
+  trafficChart = new Chart(document.getElementById('trafficChart'), {
+    type: 'line',
+    data: { labels: series.labels, datasets: [
+      { label:'Normal', data:series.normal, borderColor:palette.green, backgroundColor:'rgba(34,197,94,0.12)', fill:true, tension:0.4, pointRadius:0, borderWidth:2 },
+      { label:'Malicious', data:series.malicious, borderColor:palette.red, backgroundColor:'rgba(239,68,68,0.08)', fill:true, tension:0.4, pointRadius:0, borderWidth:2 }
+    ]},
+    options: { responsive:true, plugins:{ legend:{display:false} },
+      scales:{ x:{ grid:{color:gridColor}, ticks:{maxRotation:0} }, y:{ grid:{color:gridColor} } } }
+  });
+ 
+  // --- attack types donut + legend ---
+  document.getElementById('donutTotal').textContent = attacks.total.toLocaleString();
+  const legendEl = document.getElementById('attackLegend');
+  const niceName = { DoS:'DoS', PortScan:'Port Scanning', BruteForce:'Brute Force', Other:'Other' };
+  attacks.labels.forEach((lab, i) => {
+    const colorKey = typeColor[lab] || 'purple';
+    legendEl.innerHTML += `<li><i style="background:${palette[colorKey]};"></i>
+      <span class="nm">${niceName[lab] || lab}</span>
+      <span class="ct mono">${attacks.counts[i].toLocaleString()}</span>
+      <span class="pc mono">${attacks.pct[i]}%</span></li>`;
+  });
+  attackDonut = new Chart(document.getElementById('attackDonut'), {
+    type:'doughnut',
+    data:{ labels: attacks.labels.map(l=>niceName[l]||l),
+      datasets:[{ data:attacks.counts, backgroundColor:attacks.labels.map(l=>palette[typeColor[l]||'purple']), borderWidth:0 }] },
+    options:{ cutout:'68%', plugins:{ legend:{display:false} } }
+  });
+ 
+  // --- recent threats table ---
+  const sevBadge = s => s==='High' ? '<span class="badge high">High</span>' : '<span class="badge med">Medium</span>';
+  document.getElementById('threatsBody').innerHTML = threats.map(t => `
+    <tr><td class="mono">${t.time}</td><td>${t.type}</td><td class="mono">${t.src_ip}</td>
+    <td class="mono">${t.dst_ip}</td><td>${sevBadge(t.severity)}</td></tr>`).join('');
+ 
+  // --- live traffic table ---
+  document.getElementById('liveBody').innerHTML = live.map(r => `
+    <tr><td class="mono">${r.time}</td><td class="mono">${r.src_ip}</td><td class="mono">${r.dst_ip}</td>
+    <td>${r.protocol}</td><td class="${r.status==='Blocked'?'threat-text':''}">${r.type}</td>
+    <td><span class="badge ${r.status==='Blocked'?'block':'ok'}">${r.status}</span></td></tr>`).join('');
+ 
+  // --- drift panel ---
+  const banner = document.getElementById('driftBanner');
+  document.getElementById('driftTitle').textContent = drift.drift_detected
+    ? `Drift Detected (${drift.status})` : 'No Significant Drift';
+  document.getElementById('driftTime').textContent = 'Checked at ' + drift.detected_at;
+  if(!drift.drift_detected){ banner.style.borderColor = 'rgba(34,197,94,.4)'; banner.style.background='rgba(34,197,94,.08)'; }
+ 
+  driftChart = new Chart(document.getElementById('driftChart'), {
+    type:'line',
+    data:{ labels:drift.distribution.bin_centers, datasets:[
+      { label:'Reference', data:drift.distribution.reference, borderColor:palette.blue, backgroundColor:'rgba(59,130,246,0.15)', fill:true, tension:0.45, pointRadius:0, borderWidth:2 },
+      { label:'Current', data:drift.distribution.current, borderColor:palette.amber, backgroundColor:'rgba(245,166,35,0.15)', fill:true, tension:0.45, pointRadius:0, borderWidth:2 }
+    ]},
+    options:{ responsive:true,
+      plugins:{ legend:{ display:true, position:'top', align:'end', labels:{boxWidth:8,boxHeight:8,usePointStyle:true} } },
+      scales:{ x:{ grid:{color:gridColor} }, y:{ grid:{color:gridColor} } } }
+  });
+}
+ 
+loadDashboard().catch(err => {
+  console.error(err);
+  document.querySelector('.main').insertAdjacentHTML('afterbegin',
+    '<div style="background:#3a1d1d;border:1px solid #ef4444;padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px;">Could not load live data from the API — is <code>app.py</code> running? ('+err+')</div>');
+});
+</script>
+</body>
+</html>
+ 

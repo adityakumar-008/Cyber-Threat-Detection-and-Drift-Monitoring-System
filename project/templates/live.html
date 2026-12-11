@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>〜 Live Network Traffic</h2>
+    <div class="legend"><span><i style="background:var(--green);"></i>Real-time (auto-refreshes)</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Time</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Type</th><th>Status</th></tr></thead>
+    <tbody id="liveBody">
+      <tr><td colspan="6" style="color:var(--muted);">Loading…</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block extra_script %}
+<script>
+async function loadLive() {
+  const res = await fetch('/api/live_traffic');
+  const rows = await res.json();
+  const body = document.getElementById('liveBody');
+  body.innerHTML = rows.map(r => `
+    <tr>
+      <td class="mono">${r.time}</td>
+      <td class="mono">${r.src_ip}</td>
+      <td class="mono">${r.dst_ip}</td>
+      <td>${r.protocol}</td>
+      <td class="${r.status === 'Blocked' ? 'threat-text' : ''}">${r.type}</td>
+      <td><span class="badge ${r.status === 'Blocked' ? 'block' : 'ok'}">${r.status}</span></td>
+    </tr>
+  `).join('');
+}
+loadLive();
+setInterval(loadLive, 5000);
+</script>
+{% endblock %}
